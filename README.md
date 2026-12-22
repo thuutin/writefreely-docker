@@ -63,3 +63,9 @@ docker compose up -d
 ```
 
 Read the [upstream release notes](https://github.com/writefreely/writefreely/releases) for version-specific migration instructions. Keep the previous `WRITEFREELY_VERSION` value to roll back to its image if needed. The image pins upstream source but package repositories and build dependencies can change; retain the image used for your last working deployment until the upgrade is confirmed.
+
+## Credits
+
+[WriteFreely](https://writefreely.org) is built by Matt Baer and the [WriteFreely contributors](https://github.com/writefreely/writefreely/blob/v0.17.2/AUTHORS.md). This image builds their work from source under the [GNU Affero General Public License v3](https://github.com/writefreely/writefreely/blob/v0.17.2/LICENSE).
+
+The publishing workflow uses [Docker's GitHub Actions](https://github.com/docker) and [GitHub's checkout action](https://github.com/actions/checkout).
