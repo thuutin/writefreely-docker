@@ -1,7 +1,7 @@
-FROM golang:1.25-alpine3.22 AS build
+FROM golang:1.26-alpine3.24 AS build
 
-ARG WRITEFREELY_REF=v0.17.2
-ARG WRITEFREELY_COMMIT=acdc6b9ea4a6b7727c211cb1dcb405a12c87fe12
+ARG WRITEFREELY_REF=v0.17.3
+ARG WRITEFREELY_COMMIT=d2485910010b1671a6e4341ab36cd199b7868e8d
 
 RUN apk add --no-cache git make g++ nodejs npm \
     && npm install -g less less-plugin-clean-css
@@ -13,7 +13,7 @@ RUN git clone --depth 1 --branch "${WRITEFREELY_REF}" https://github.com/writefr
 ENV NODE_OPTIONS=--openssl-legacy-provider
 RUN make build && make ui
 
-FROM alpine:3.22
+FROM alpine:3.24
 
 RUN apk add --no-cache ca-certificates openssl \
     && mkdir -p /data /usr/share/writefreely \

@@ -1,6 +1,6 @@
 # Self-host WriteFreely with Docker
 
-This repository builds [WriteFreely v0.17.2](https://github.com/writefreely/writefreely/tree/v0.17.2) from source and runs one blog with SQLite. Docker keeps the configuration, database, and encryption keys in the `writefreely-data` volume. A reverse proxy provides HTTPS. GitHub Actions builds the image on pull requests and publishes it to `ghcr.io/thuutin/writefreely-docker` on pushes to `main` and version tags.
+This repository builds [WriteFreely v0.17.3](https://github.com/writefreely/writefreely/tree/v0.17.3) from source and runs one blog with SQLite. Docker keeps the configuration, database, and encryption keys in the `writefreely-data` volume. A reverse proxy provides HTTPS. GitHub Actions builds the image on pull requests and publishes it to `ghcr.io/thuutin/writefreely-docker` on pushes to `main` and version tags.
 
 ## Start a blog
 
@@ -53,7 +53,7 @@ docker compose -p writefreely-restored up -d
 
 ## Upgrade WriteFreely
 
-Update `WRITEFREELY_REF` and `WRITEFREELY_COMMIT` in the Dockerfile to a matching upstream release tag and commit. Set `WRITEFREELY_VERSION` in a local `.env` file to the same version without the leading `v` (for example, `0.17.3`). Compose uses that value for the image tag, so the new release keeps a separate image from the previous one. After the backup, rebuild locally or push the matching `v0.17.3` Git tag to publish through GitHub Actions, then run any database migration required by that WriteFreely release before starting it.
+Update `WRITEFREELY_REF` and `WRITEFREELY_COMMIT` in the Dockerfile to a matching upstream release tag and commit. Set `WRITEFREELY_VERSION` in a local `.env` file to the same version without the leading `v` (for example, `0.17.4`). Compose uses that value for the image tag, so the new release keeps a separate image from the previous one. After the backup, rebuild locally or push the matching Git tag to publish through GitHub Actions, then run any database migration required by that WriteFreely release before starting it.
 
 ```sh
 docker compose stop app
@@ -64,9 +64,11 @@ docker compose up -d
 
 Read the [upstream release notes](https://github.com/writefreely/writefreely/releases) for version-specific migration instructions. Keep the previous `WRITEFREELY_VERSION` value to roll back to its image if needed. The image pins upstream source but package repositories and build dependencies can change; retain the image used for your last working deployment until the upgrade is confirmed.
 
+When upgrading from v0.17.2, back up the database and follow the [v0.17.3 security guidance](https://github.com/writefreely/writefreely/releases/tag/v0.17.3). Upstream recommends revoking existing API tokens after the upgrade. Clearing the `accesstokens` table signs API clients out. See the release notes for the SQLite command and optional session key rotation.
+
 ## Credits
 
-[WriteFreely](https://writefreely.org) is built by Matt Baer and the [WriteFreely contributors](https://github.com/writefreely/writefreely/blob/v0.17.2/AUTHORS.md). This image builds their work from source under the [GNU Affero General Public License v3](https://github.com/writefreely/writefreely/blob/v0.17.2/LICENSE).
+[WriteFreely](https://writefreely.org) is built by Matt Baer and the [WriteFreely contributors](https://github.com/writefreely/writefreely/blob/v0.17.3/AUTHORS.md). This image builds their work from source under the [GNU Affero General Public License v3](https://github.com/writefreely/writefreely/blob/v0.17.3/LICENSE).
 
 The container design also draws inspiration from Gergely Nagy's [writefreely-docker](https://git.madhouse-project.org/algernon/writefreely-docker), which uses a multistage build and stores SQLite data, configuration, and keys in `/data`.
 
