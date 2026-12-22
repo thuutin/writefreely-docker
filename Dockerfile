@@ -23,11 +23,12 @@ COPY --from=build /src/cmd/writefreely/writefreely /usr/local/bin/writefreely
 COPY --from=build /src/templates /usr/share/writefreely/templates
 COPY --from=build /src/static /usr/share/writefreely/static
 COPY --from=build /src/pages /usr/share/writefreely/pages
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint
 
 ENV WRITEFREELY_DOCKER=1
 WORKDIR /data
 USER daemon
 EXPOSE 8080
 
-ENTRYPOINT ["/usr/local/bin/writefreely"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint"]
 CMD ["serve"]
