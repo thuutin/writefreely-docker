@@ -6,30 +6,45 @@ This repository builds [WriteFreely v0.17.3](https://github.com/writefreely/writ
 
 Install Docker with the Compose plugin. Set up a public domain and an HTTPS reverse proxy on the same host before opening the blog.
 
-1. Build the image.
+1. Set `WRITEFREELY_ADMIN_USER` and `WRITEFREELY_ADMIN_PASSWORD` in the container environment and set `WRITEFREELY_HOST` to the public URL, including `https://` (for example `https://tintran.me`). Supply the site settings described below.
+
+2. Build the image.
 
    ```sh
    docker compose build
    ```
 
-2. Run WriteFreely's interactive setup.
+3. Start the container. First start writes `/data/config.ini`, initializes the SQLite schema, generates encryption keys in `/data/keys`, and creates the admin account. It does this only when neither config nor database exists. Later starts keep existing configuration, blog data, keys, and credentials; changing environment variables does not rewrite an initialized config.
 
    ```sh
-   docker compose run --rm app config start
-   ```
-
-   Choose **Production, behind reverse proxy**, keep **Local port** at `8080`, choose **SQLite**, and enter `/data/writefreely.db` for **Filename**. Choose **Single user blog**, enter your own admin username and password, and set **Public URL** to your full `https://` URL. Answer the remaining prompts for your blog. Setup creates the SQLite schema and admin account.
-
-3. Generate the encryption keys and start the server.
-
-   ```sh
-   docker compose run --rm app keys generate
    docker compose up -d
    ```
 
-4. Point your HTTPS reverse proxy at `127.0.0.1:8080`. Preserve the `Host` header and forward `X-Forwarded-Proto: https` and the client IP in `X-Forwarded-For`. The Compose port is bound to the host's loopback address, so the reverse proxy must run on that host. For example, a Caddy site block can use `reverse_proxy 127.0.0.1:8080`; Caddy handles TLS and forwards these headers by default.
+4. Point your HTTPS reverse proxy at `127.0.0.1:8080`. Preserve the `Host` header and forward `X-Forwarded-Proto: https` and the client IP in `X-Forwarded-For`. For example, Caddy can use `reverse_proxy 127.0.0.1:8080`.
 
 Open the public URL and sign in with the credentials you entered during setup. Use `docker compose logs -f app` to inspect startup errors.
+
+## Configuration
+
+The first start reads these variables and saves their values in `/data/config.ini`. Defaults are shown below. Boolean values use `true` or `false`.
+
+| Variable | Default | WriteFreely setting |
+| --- | --- | --- |
+| `WRITEFREELY_BIND_HOST` | `0.0.0.0` | Server bind address |
+| `WRITEFREELY_BIND_PORT` | `8080` | Server port |
+| `WRITEFREELY_SITE_NAME` | `WriteFreely` | Site name |
+| `WRITEFREELY_SITE_DESCRIPTION` | `A place to write.` | Site description |
+| `WRITEFREELY_HOST` | `http://localhost:8080` | Public URL, including scheme |
+| `WRITEFREELY_SINGLE_USER` | `true` | Single user mode |
+| `WRITEFREELY_OPEN_REGISTRATION` | `false` | Open registration |
+| `WRITEFREELY_FEDERATION` | `true` | Federation |
+| `WRITEFREELY_PUBLIC_STATS` | `true` | Public statistics |
+| `WRITEFREELY_LOCAL_TIMELINE` | `false` | Local timeline |
+| `WRITEFREELY_USER_INVITES` | empty | Invite policy (``, `admin`, or `users`) |
+| `WRITEFREELY_ADMIN_USER` | required on first start | Initial admin username |
+| `WRITEFREELY_ADMIN_PASSWORD` | required on first start | Initial admin password |
+
+An existing `/data` volume is never initialized over. If only one of `config.ini` and `writefreely.db` exists, startup stops with a clear error and leaves the volume untouched. Back up before upgrading. Apply release-specific database steps explicitly with `docker compose run --rm app db migrate` when the upstream release requires them; a migration error stops that command and should be resolved before starting the upgraded server. Keep the same `/data` volume and matching keys when upgrading.
 
 To use the published image instead of building locally, set `WRITEFREELY_VERSION` in `.env` to a published version and run `docker compose pull` before `docker compose up -d`. Stable version tags also update the `latest` tag. A new GHCR package is private by default; change its visibility in the package settings if you want anonymous users to pull it.
 
